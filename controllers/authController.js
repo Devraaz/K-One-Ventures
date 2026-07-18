@@ -75,3 +75,55 @@ exports.loginUser = async (req, res) => {
     });
   }
 };
+
+exports.refreshToken = async (req, res) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(401).json({
+        message: "Refresh token is required",
+      });
+    }
+
+    // Verify the JWT
+    const decoded = jwt.verify(refreshToken, process.env.JWT_REFRESH_SECRET);
+
+    // Check if the refresh token exists in the database
+    const storedToken = await prisma.refreshToken.findFirst({
+      where: {
+        token: refreshToken,
+      },
+    });
+
+    if (!storedToken) {
+      return res.status(401).json({
+        message: "Invalid refresh token",
+      });
+    }
+
+    // Get the user
+    const user = await prisma.user.findUnique({
+      where: {
+        id: decoded.id,
+      },
+    });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+      });
+    }
+
+    // Generate a new access token
+    const accessToken = generateAccessToken(user);
+
+    res.json({
+      accessToken,
+    });
+  } catch (error) {
+    return res.status(401).json({
+      message: "Refresh token expired or invalid",
+    });
+  }
+};
