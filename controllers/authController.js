@@ -20,7 +20,7 @@ exports.createUsers = async (req, res) => {
     res.status(201).json(user);
   } catch (err) {
     res.status(500).json({
-      error: error.message,
+      error: err.message,
     });
   }
 };

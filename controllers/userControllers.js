@@ -3,12 +3,72 @@ const bcrypt = require("bcrypt");
 
 exports.getAllUsers = async (req, res) => {
   try {
-    const user = await prisma.user.findMany();
+    const { page = 1, limit = 2, search = "" } = req.query;
 
-    res.json(user);
-  } catch (err) {
+    const skip = (page - 1) * limit;
+
+    const users = await prisma.user.findMany({
+      skip: Number(skip),
+      take: Number(limit),
+
+      where: {
+        OR: [
+          {
+            name: {
+              contains: search,
+            },
+          },
+          {
+            email: {
+              contains: search,
+            },
+          },
+        ],
+      },
+
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
+      },
+
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+    const totalUsers = await prisma.user.count({
+      where: {
+        OR: [
+          {
+            name: {
+              contains: search,
+            },
+          },
+          {
+            email: {
+              contains: search,
+            },
+          },
+        ],
+      },
+    });
+
+    res.status(200).json({
+      users,
+
+      pagination: {
+        totalUsers,
+        currentPage: Number(page),
+        totalPages: Math.ceil(totalUsers / limit),
+        limit: Number(limit),
+      },
+    });
+  } catch (error) {
     res.status(500).json({
-      error: error.message,
+      message: error.message,
     });
   }
 };
@@ -46,6 +106,7 @@ exports.getProfile = async (req, res) => {
 exports.updateProfile = async (req, res) => {
   try {
     const { name, email } = req.body;
+    console.log(req.body);
 
     const data = {};
 

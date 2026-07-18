@@ -6,9 +6,10 @@ const userController = require("../controllers/userControllers");
 const authController = require("../controllers/authController");
 const authMiddleware = require("../middleware/authMiddleware");
 const roleMiddleware = require("../middleware/roleMiddleware");
+const rateLimiter = require("../middleware/rateLimitter");
 
-router.post("/createUser", authController.createUsers);
-router.post("/login", authController.loginUser);
+router.post("/createUser", rateLimiter, authController.createUsers);
+router.post("/login", rateLimiter, authController.loginUser);
 router.post("/logout", authController.logout);
 router.post("/refresh-token", authController.refreshToken);
 router.patch("/change-password", authMiddleware, userController.changePassword);
