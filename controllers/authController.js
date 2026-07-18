@@ -127,3 +127,41 @@ exports.refreshToken = async (req, res) => {
     });
   }
 };
+
+exports.logout = async (req, res) => {
+  try {
+    const { refreshToken } = req.body;
+
+    if (!refreshToken) {
+      return res.status(400).json({
+        message: "Refresh token is required.",
+      });
+    }
+
+    const token = await prisma.refreshToken.findFirst({
+      where: {
+        token: refreshToken,
+      },
+    });
+
+    if (!token) {
+      return res.status(404).json({
+        message: "Refresh token not found.",
+      });
+    }
+
+    await prisma.refreshToken.delete({
+      where: {
+        id: token.id,
+      },
+    });
+
+    res.status(200).json({
+      message: "Logged out successfully.",
+    });
+  } catch (error) {
+    res.status(500).json({
+      message: error.message,
+    });
+  }
+};

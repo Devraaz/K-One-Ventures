@@ -9,6 +9,7 @@ const authMiddleware = require("../middleware/authMiddleware");
 router.get("/", userController.getUsers);
 router.post("/createUser", authController.createUsers);
 router.post("/login", authController.loginUser);
+router.post("/logout", authController.logout);
 router.post("/refresh-token", authController.refreshToken);
 router.patch("/change-password", authMiddleware, userController.changePassword);
 
