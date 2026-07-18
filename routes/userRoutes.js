@@ -11,5 +11,6 @@ router.post("/createUser", authController.createUsers);
 router.post("/login", authController.loginUser);
 
 router.get("/getprofile", authMiddleware, userController.getProfile);
+router.patch("/updateprofile", authMiddleware, userController.updateProfile);
 
 module.exports = router;
