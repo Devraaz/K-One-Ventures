@@ -1,12 +1,13 @@
-exports.getUsers = (req, res) => {
-  res.json({
-    message: "All users",
-  });
-};
+const prisma = require("../config/prisma");
 
-exports.createUsers = (req, res) => {
-  console.log(req.body);
-  res.json({
-    message: "User created",
-  });
+exports.getUsers = async (req, res) => {
+  try {
+    const user = await prisma.user.findMany();
+
+    res.json(user);
+  } catch (err) {
+    res.status(500).json({
+      error: error.message,
+    });
+  }
 };
