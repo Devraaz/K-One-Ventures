@@ -6,6 +6,7 @@ const userController = require("../controllers/userControllers");
 const authController = require("../controllers/authController");
 
 router.get("/", userController.getUsers);
-router.post("/", authController.createUsers);
+router.post("/createUser", authController.createUsers);
+router.post("/login", authController.loginUser);
 
 module.exports = router;
